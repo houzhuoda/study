@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import axios from 'axios';
+import { API_URL } from '../../config';
 import { useAuth } from '../../contexts/AuthContext';
 import './Admin.css';
 
@@ -35,7 +36,7 @@ const AdminCategories = () => {
 
   const fetchCategories = async () => {
     try {
-      const response = await axios.get(`${import.meta.env.VITE_API_URL}/api/categories`);
+      const response = await axios.get(`${API_URL}/api/categories`);
       setCategories(response.data);
     } catch (error) {
       console.error('Error fetching categories:', error);
@@ -62,7 +63,7 @@ const AdminCategories = () => {
     if (!window.confirm('Are you sure you want to delete this category?')) return;
     
     try {
-      await axios.delete(`${import.meta.env.VITE_API_URL}/api/admin/categories/${categoryId}`, {
+      await axios.delete(`${API_URL}/api/admin/categories/${categoryId}`, {
         headers: getAuthHeaders()
       });
       fetchCategories();
@@ -99,11 +100,11 @@ const AdminCategories = () => {
       };
       
       if (editingCategory) {
-        await axios.put(`${import.meta.env.VITE_API_URL}/api/admin/categories/${editingCategory.id}`, categoryData, {
+        await axios.put(`${API_URL}/api/admin/categories/${editingCategory.id}`, categoryData, {
           headers: getAuthHeaders()
         });
       } else {
-        await axios.post(`${import.meta.env.VITE_API_URL}/api/admin/categories`, categoryData, {
+        await axios.post(`${API_URL}/api/admin/categories`, categoryData, {
           headers: getAuthHeaders()
         });
       }

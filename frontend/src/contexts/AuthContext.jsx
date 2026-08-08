@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useEffect } from 'react';
 import axios from 'axios';
+import { API_URL } from '../config';
 
 const AuthContext = createContext();
 
@@ -21,7 +22,7 @@ export const AuthProvider = ({ children }) => {
 
   const login = async (username, password) => {
     try {
-      const response = await axios.post(`${import.meta.env.VITE_API_URL}/api/admin/login`, {
+      const response = await axios.post(`${API_URL}/api/admin/login`, {
         username,
         password
       });

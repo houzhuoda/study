@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import axios from 'axios';
+import { API_URL } from '../../config';
 import { useAuth } from '../../contexts/AuthContext';
 import './Admin.css';
 
@@ -48,7 +49,7 @@ const AdminProducts = () => {
 
   const fetchProducts = async () => {
     try {
-      const response = await axios.get(`${import.meta.env.VITE_API_URL}/api/admin/products`, {
+      const response = await axios.get(`${API_URL}/api/admin/products`, {
         headers: getAuthHeaders()
       });
       setProducts(response.data);
@@ -61,7 +62,7 @@ const AdminProducts = () => {
 
   const fetchCategories = async () => {
     try {
-      const response = await axios.get(`${import.meta.env.VITE_API_URL}/api/categories`);
+      const response = await axios.get(`${API_URL}/api/categories`);
       setCategories(response.data);
     } catch (error) {
       console.error('Error fetching categories:', error);
@@ -93,7 +94,7 @@ const AdminProducts = () => {
     if (!window.confirm('Are you sure you want to delete this product?')) return;
     
     try {
-      await axios.delete(`${import.meta.env.VITE_API_URL}/api/admin/products/${productId}`, {
+      await axios.delete(`${API_URL}/api/admin/products/${productId}`, {
         headers: getAuthHeaders()
       });
       fetchProducts();
@@ -108,7 +109,7 @@ const AdminProducts = () => {
     formDataUpload.append('image', file);
     
     try {
-      const response = await axios.post(`${import.meta.env.VITE_API_URL}/api/admin/upload`, formDataUpload, {
+      const response = await axios.post(`${API_URL}/api/admin/upload`, formDataUpload, {
         headers: {
           ...getAuthHeaders(),
           'Content-Type': 'multipart/form-data'
@@ -143,11 +144,11 @@ const AdminProducts = () => {
       };
       
       if (editingProduct) {
-        await axios.put(`${import.meta.env.VITE_API_URL}/api/admin/products/${editingProduct.id}`, productData, {
+        await axios.put(`${API_URL}/api/admin/products/${editingProduct.id}`, productData, {
           headers: getAuthHeaders()
         });
       } else {
-        await axios.post(`${import.meta.env.VITE_API_URL}/api/admin/products`, productData, {
+        await axios.post(`${API_URL}/api/admin/products`, productData, {
           headers: getAuthHeaders()
         });
       }

@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useEffect } from 'react';
 import axios from 'axios';
+import { API_URL } from '../config';
 
 const CartContext = createContext();
 
@@ -21,7 +22,7 @@ export const CartProvider = ({ children }) => {
 
   const fetchCart = async () => {
     try {
-      const response = await axios.get(`${import.meta.env.VITE_API_URL}/api/cart`);
+      const response = await axios.get(`${API_URL}/api/cart`);
       setCart(response.data);
       updateCartCount(response.data);
     } catch (error) {
@@ -36,7 +37,7 @@ export const CartProvider = ({ children }) => {
 
   const addToCart = async (productId, quantity = 1) => {
     try {
-      const response = await axios.post(`${import.meta.env.VITE_API_URL}/api/cart`, {
+      const response = await axios.post(`${API_URL}/api/cart`, {
         productId,
         quantity
       });
@@ -49,7 +50,7 @@ export const CartProvider = ({ children }) => {
 
   const updateCartItem = async (productId, quantity) => {
     try {
-      const response = await axios.put(`${import.meta.env.VITE_API_URL}/api/cart/${productId}`, {
+      const response = await axios.put(`${API_URL}/api/cart/${productId}`, {
         quantity
       });
       setCart(response.data);
@@ -61,7 +62,7 @@ export const CartProvider = ({ children }) => {
 
   const removeFromCart = async (productId) => {
     try {
-      const response = await axios.delete(`${import.meta.env.VITE_API_URL}/api/cart/${productId}`);
+      const response = await axios.delete(`${API_URL}/api/cart/${productId}`);
       setCart(response.data);
       updateCartCount(response.data);
     } catch (error) {
@@ -71,7 +72,7 @@ export const CartProvider = ({ children }) => {
 
   const clearCart = async () => {
     try {
-      const response = await axios.delete(`${import.meta.env.VITE_API_URL}/api/cart`);
+      const response = await axios.delete(`${API_URL}/api/cart`);
       setCart(response.data);
       updateCartCount(response.data);
     } catch (error) {

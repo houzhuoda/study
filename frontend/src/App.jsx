@@ -15,22 +15,19 @@ import './App.css';
 
 function App() {
   return (
-    <CartProvider>
-      <AuthProvider>
+    <AuthProvider>
+      <CartProvider>
         <Router>
           <div className="app">
             <Routes>
-              <Route path="/admin/*" element={
-                <div className="admin-app">
-                  <Routes>
-                    <Route path="/" element={<AdminLogin />} />
-                    <Route path="/dashboard" element={<AdminDashboard />} />
-                    <Route path="/products" element={<AdminProducts />} />
-                    <Route path="/categories" element={<AdminCategories />} />
-                  </Routes>
-                </div>
-              } />
-              <Route path="*" element={
+              {/* Admin routes - no header/footer */}
+              <Route path="/admin" element={<AdminLogin />} />
+              <Route path="/admin/dashboard" element={<AdminDashboard />} />
+              <Route path="/admin/products" element={<AdminProducts />} />
+              <Route path="/admin/categories" element={<AdminCategories />} />
+              
+              {/* Public routes - with header/footer */}
+              <Route path="/*" element={
                 <>
                   <Header />
                   <main className="main-content">
@@ -47,8 +44,8 @@ function App() {
             </Routes>
           </div>
         </Router>
-      </AuthProvider>
-    </CartProvider>
+      </CartProvider>
+    </AuthProvider>
   );
 }
 

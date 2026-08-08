@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import axios from 'axios';
+import { API_URL } from '../../config';
 import { useAuth } from '../../contexts/AuthContext';
 import './Admin.css';
 
@@ -21,10 +22,10 @@ const AdminDashboard = () => {
   const fetchStats = async () => {
     try {
       const [productsRes, categoriesRes] = await Promise.all([
-        axios.get(`${import.meta.env.VITE_API_URL}/api/admin/products`, {
+        axios.get(`${API_URL}/api/admin/products`, {
           headers: getAuthHeaders()
         }),
-        axios.get(`${import.meta.env.VITE_API_URL}/api/admin/categories`, {
+        axios.get(`${API_URL}/api/admin/categories`, {
           headers: getAuthHeaders()
         })
       ]);

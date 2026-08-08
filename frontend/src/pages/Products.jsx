@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import axios from 'axios';
+import { API_URL } from '../config';
 import './Products.css';
 
 const Products = () => {
@@ -28,7 +29,7 @@ const Products = () => {
       if (search) params.append('search', search);
       if (sortBy) params.append('sort', sortBy);
 
-      const response = await axios.get(`${import.meta.env.VITE_API_URL}/api/products?${params}`);
+      const response = await axios.get(`${API_URL}/api/products?${params}`);
       setProducts(response.data);
     } catch (error) {
       console.error('Error fetching products:', error);
@@ -39,7 +40,7 @@ const Products = () => {
 
   const fetchCategories = async () => {
     try {
-      const response = await axios.get(`${import.meta.env.VITE_API_URL}/api/categories`);
+      const response = await axios.get(`${API_URL}/api/categories`);
       setCategories(response.data);
     } catch (error) {
       console.error('Error fetching categories:', error);
