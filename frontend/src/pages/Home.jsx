@@ -16,7 +16,7 @@ const Home = () => {
   const fetchFeaturedProducts = async () => {
     try {
       const response = await axios.get(`${API_URL}/api/products?featured=true`);
-      setFeaturedProducts(response.data);
+      setFeaturedProducts(Array.isArray(response.data) ? response.data : []);
     } catch (error) {
       console.error('Error fetching featured products:', error);
     }
@@ -25,7 +25,7 @@ const Home = () => {
   const fetchCategories = async () => {
     try {
       const response = await axios.get(`${API_URL}/api/categories`);
-      setCategories(response.data);
+      setCategories(Array.isArray(response.data) ? response.data : []);
     } catch (error) {
       console.error('Error fetching categories:', error);
     }

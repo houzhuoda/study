@@ -23,8 +23,8 @@ export const CartProvider = ({ children }) => {
   const fetchCart = async () => {
     try {
       const response = await axios.get(`${API_URL}/api/cart`);
-      setCart(response.data);
-      updateCartCount(response.data);
+      setCart(Array.isArray(response.data) ? response.data : []);
+      updateCartCount(Array.isArray(response.data) ? response.data : []);
     } catch (error) {
       console.error('Error fetching cart:', error);
     }
@@ -41,8 +41,8 @@ export const CartProvider = ({ children }) => {
         productId,
         quantity
       });
-      setCart(response.data);
-      updateCartCount(response.data);
+      setCart(Array.isArray(response.data) ? response.data : []);
+      updateCartCount(Array.isArray(response.data) ? response.data : []);
     } catch (error) {
       console.error('Error adding to cart:', error);
     }
@@ -53,8 +53,8 @@ export const CartProvider = ({ children }) => {
       const response = await axios.put(`${API_URL}/api/cart/${productId}`, {
         quantity
       });
-      setCart(response.data);
-      updateCartCount(response.data);
+      setCart(Array.isArray(response.data) ? response.data : []);
+      updateCartCount(Array.isArray(response.data) ? response.data : []);
     } catch (error) {
       console.error('Error updating cart:', error);
     }
@@ -63,8 +63,8 @@ export const CartProvider = ({ children }) => {
   const removeFromCart = async (productId) => {
     try {
       const response = await axios.delete(`${API_URL}/api/cart/${productId}`);
-      setCart(response.data);
-      updateCartCount(response.data);
+      setCart(Array.isArray(response.data) ? response.data : []);
+      updateCartCount(Array.isArray(response.data) ? response.data : []);
     } catch (error) {
       console.error('Error removing from cart:', error);
     }
@@ -73,8 +73,8 @@ export const CartProvider = ({ children }) => {
   const clearCart = async () => {
     try {
       const response = await axios.delete(`${API_URL}/api/cart`);
-      setCart(response.data);
-      updateCartCount(response.data);
+      setCart(Array.isArray(response.data) ? response.data : []);
+      updateCartCount(Array.isArray(response.data) ? response.data : []);
     } catch (error) {
       console.error('Error clearing cart:', error);
     }

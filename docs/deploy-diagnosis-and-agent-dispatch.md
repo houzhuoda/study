@@ -1,14 +1,35 @@
 # 线上故障诊断 + 本地 Agent Dispatch / 协作规范
 
-适用仓库：`houzhuoda/study`（前端 Vercel，后端 Render `https://study-0m1p.onrender.com`）
+适用仓库：`houzhuoda/study`（前端 Vercel `https://study-brown-kappa.vercel.app/`，后端 Render `https://study-0m1p.onrender.com`）
 
 ---
 
 ## 一、诊断结论
 
-排查方式：本地 clone 后通读 `frontend/src`、`backend/server.js`，本地 `vite build && vite preview` 复现，并直接对线上 Render 后端发起 API 探测。
+排查方式：本地 clone 后通读 `frontend/src`、`backend/server.js`，本地 `vite build && vite preview` 复现，直接探测线上 Render 后端，并在浏览器里打开生产域名 `https://study-brown-kappa.vercel.app/` 、抓取生产构建产物逐行比对。
 
-### 1. 后端冷启动（最可能的“页面闪退 / 后台进不去”主因）
+### 0. 真因（已在生产环境复现）：Vercel 的 `VITE_API_URL` 环境变量值填错了
+
+生产 bundle `assets/index-D4PPEPcv.js` 里直接写着：
+
+```js
+ee = "VITE_API_URL = https://你的Render域名.onrender.com"
+// 所有请求： z.get(`${ee}/api/products?featured=true`)
+```
+
+即 Vercel 项目的环境变量 **Value 栏把整行“变量名 + 占位符 URL”都粘进去了**。后果链条：
+
+1. 请求 URL 变成 `VITE_API_URL = https://你的Render域名.onrender.com/api/products?featured=true`，不是合法绝对 URL，浏览器按**相对路径**解析到 Vercel 自己的域名；
+2. Vercel 的 SPA rewrite 把任意路径都返回 `index.html`，**HTTP 200 + HTML 字符串**；
+3. 前端拿到字符串当数组用，报 `TypeError: n.map is not a function`；
+4. 没有 ErrorBoundary，React 整棵树 unmount → **白屏，即“页面闪退”**（实测首页先闪一下再全白）；
+5. `/admin` 页面本身不依赖接口能渲染，但登录 POST 同样打到 Vercel 并拿到 HTML → 提示 `Login failed` → **后台无法进入**。
+
+**修复（一步）**：Vercel → 项目 `study` → Settings → Environment Variables，Name 填 `VITE_API_URL`，Value **只填纯 URL** `https://study-0m1p.onrender.com`，保存后 Redeploy。
+
+以下 1–6 条是同时存在、会放大或再次引发故障的问题。
+
+### 1. 后端冷启动（修好环境变量后仍会造成“首访白屏几十秒”）
 
 - Render 免费实例在无流量约 15 分钟后休眠，下一次请求需要重新拉起。实测冷请求 `GET /api/products` 耗时 **12.3s**（休眠更久时通常 30–60s）。
 - 前端所有请求都是裸 `axios`，**没有 timeout、没有 loading 态、没有错误 UI**：
@@ -72,10 +93,13 @@ useEffect(() => { setIsAuthenticated(!!adminToken); }, [adminToken]);
 - `cors()` 全开放，建议按 Vercel 域名白名单。
 - 后端无 `/api/health` 保活，冷启动无法缓解（可用 cron 定时探活）。
 
-### 7. 需要你确认的两件事
+### 7. 本仓库已做的防御性修复
 
-1. 你访问的生产域名属于 `study` 还是 `study-d2f8` 项目；
-2. `study` 项目是否配置了 `VITE_API_URL`（没配就走 `config.js` 里的 Render 兜底地址，目前该地址可用）。
+环境变量靠人填，下次还会填错，因此代码层同步加了三道保险：
+
+- `frontend/src/config.js`：`VITE_API_URL` 不是合法 http(s) URL 时打印明确错误并回落到 Render 地址（同时去除尾部 `/`）；
+- 所有列表赋值改为 `Array.isArray(response.data) ? response.data : []`，拿到 HTML 字符串不再 `map` 崩溃；
+- `frontend/src/components/ErrorBoundary.jsx` 包住整个 `App`，任何渲染异常都显示错误页 + 重新加载按钮，不再白屏。
 
 ---
 
@@ -83,6 +107,8 @@ useEffect(() => { setIsAuthenticated(!!adminToken); }, [adminToken]);
 
 | 优先级 | 事项 | 结果 |
 | --- | --- | --- |
+| P0 | **Vercel `study` 项目的 `VITE_API_URL` Value 改成纯 URL 并 Redeploy** | 白屏与后台登录失败直接消失 |
+| 已完成 | `config.js` 校验非法 `VITE_API_URL`、列表响应类型守卫、全局 ErrorBoundary | 环境变量再填错也不会整页白屏 |
 | P0 | 全局 axios 实例：`baseURL` + `timeout: 20000` + 401/403 拦截跳登录 | 请求不再无限挂起 |
 | P0 | 首页/列表/后台增加 loading + 错误提示 + 重试按钮 | 白屏变成可理解的状态 |
 | P0 | `isAuthenticated` 直接派生自 token；`AdminLogin` 登录中禁用并显示“后端冷启动中，最长 60s” | 后台可稳定进入 |
@@ -136,7 +162,8 @@ est: 1 session
 ### 3.3 依赖与并行度
 
 ```
-INFRA-01 (确认 Vercel Root Dir / 环境变量)  ──┐
+INFRA-01 (修正 VITE_API_URL 为纯 URL + Redeploy) ─┐
+INFRA-02 (删除 Root Directory=backend 的 study-d2f8) ─┤
 FE-NET-01 (axios 实例 + 错误态)  ─────────────┼─→ QA-01 (端到端冒烟)
 FE-AUTH-01 (登录态派生 + 路由守卫 + 401 拦截) ┤
 BE-API-01 (上传绝对 URL + 环境变量 + CORS)  ──┘

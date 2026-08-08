@@ -52,7 +52,7 @@ const AdminProducts = () => {
       const response = await axios.get(`${API_URL}/api/admin/products`, {
         headers: getAuthHeaders()
       });
-      setProducts(response.data);
+      setProducts(Array.isArray(response.data) ? response.data : []);
     } catch (error) {
       console.error('Error fetching products:', error);
     } finally {
@@ -63,7 +63,7 @@ const AdminProducts = () => {
   const fetchCategories = async () => {
     try {
       const response = await axios.get(`${API_URL}/api/categories`);
-      setCategories(response.data);
+      setCategories(Array.isArray(response.data) ? response.data : []);
     } catch (error) {
       console.error('Error fetching categories:', error);
     }
