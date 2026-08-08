@@ -1,6 +1,8 @@
 # 线上故障诊断 + 本地 Agent Dispatch / 协作规范
 
-适用仓库：`houzhuoda/study`（前端 Vercel `https://study-brown-kappa.vercel.app/`，后端 Render `https://study-0m1p.onrender.com`）
+适用仓库：`houzhuoda/study`（前端 Vercel `https://study-brown-kappa.vercel.app/`）
+
+> 诊断写于后端还在 Render `https://study-0m1p.onrender.com` 时。之后 `main` 已把后端兜底地址改为阿里云 `http://8.130.156.139`（INFRA-01），并完成了 BE-API-01（trust proxy + CORS 白名单 + 上传绝对 URL）。下文提到 Render 的地方请相应替换；“免费实例冷启动 / 临时磁盘”两条在自建 ECS 上不再适用（但“数据写在 JSON 文件里”仍需探讨持久化方案）。
 
 ---
 
@@ -25,7 +27,7 @@ ee = "VITE_API_URL = https://你的Render域名.onrender.com"
 4. 没有 ErrorBoundary，React 整棵树 unmount → **白屏，即“页面闪退”**（实测首页先闪一下再全白）；
 5. `/admin` 页面本身不依赖接口能渲染，但登录 POST 同样打到 Vercel 并拿到 HTML → 提示 `Login failed` → **后台无法进入**。
 
-**修复（一步）**：Vercel → 项目 `study` → Settings → Environment Variables，Name 填 `VITE_API_URL`，Value **只填纯 URL** `https://study-0m1p.onrender.com`，保存后 Redeploy。
+**修复（一步）**：Vercel → 项目 `study` → Settings → Environment Variables，Name 填 `VITE_API_URL`，Value **只填纯 URL**（当前后端：`http://8.130.156.139`），保存后 Redeploy。
 
 以下 1–6 条是同时存在、会放大或再次引发故障的问题。
 
