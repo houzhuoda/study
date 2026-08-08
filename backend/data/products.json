@@ -1,0 +1,230 @@
+[
+  {
+    "id": 1,
+    "name": "Modern Fabric Sofa",
+    "price": 899.99,
+    "category": "living-room",
+    "subcategory": "sofas",
+    "rating": 4.5,
+    "reviews": 128,
+    "image": "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=500",
+    "description": "Comfortable modern fabric sofa with sturdy wooden legs. Perfect for any living room.",
+    "specifications": {
+      "material": "Fabric",
+      "color": "Gray",
+      "dimensions": "84\" x 36\" x 32\"",
+      "weight": "120 lbs"
+    },
+    "stock": 15,
+    "featured": true
+  },
+  {
+    "id": 2,
+    "name": "Glass Coffee Table",
+    "price": 299.99,
+    "category": "living-room",
+    "subcategory": "tables",
+    "rating": 4.3,
+    "reviews": 89,
+    "image": "https://images.unsplash.com/photo-1533090481720-856c6e3c1fdc?w=500",
+    "description": "Elegant glass coffee table with chrome finish. Modern design for contemporary homes.",
+    "specifications": {
+      "material": "Glass, Chrome",
+      "color": "Clear",
+      "dimensions": "48\" x 24\" x 18\"",
+      "weight": "45 lbs"
+    },
+    "stock": 20,
+    "featured": true
+  },
+  {
+    "id": 3,
+    "name": "Executive Office Chair",
+    "price": 449.99,
+    "category": "office",
+    "subcategory": "chairs",
+    "rating": 4.7,
+    "reviews": 256,
+    "image": "https://images.unsplash.com/photo-1505843490538-5133c6c7d0e1?w=500",
+    "description": "Ergonomic executive office chair with lumbar support and adjustable height.",
+    "specifications": {
+      "material": "Leather, Metal",
+      "color": "Black",
+      "dimensions": "26\" x 26\" x 44\"",
+      "weight": "55 lbs"
+    },
+    "stock": 12,
+    "featured": false
+  },
+  {
+    "id": 4,
+    "name": "Queen Bed Frame",
+    "price": 599.99,
+    "category": "bedroom",
+    "subcategory": "beds",
+    "rating": 4.4,
+    "reviews": 167,
+    "image": "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?w=500",
+    "description": "Sturdy queen bed frame with upholstered headboard. Easy assembly required.",
+    "specifications": {
+      "material": "Wood, Fabric",
+      "color": "Espresso",
+      "dimensions": "63\" x 86\" x 48\"",
+      "weight": "85 lbs"
+    },
+    "stock": 8,
+    "featured": true
+  },
+  {
+    "id": 5,
+    "name": "6-Piece Dining Set",
+    "price": 1299.99,
+    "category": "dining",
+    "subcategory": "sets",
+    "rating": 4.6,
+    "reviews": 92,
+    "image": "https://images.unsplash.com/photo-1617806118233-18e1de247200?w=500",
+    "description": "Complete 6-piece dining set with table and 4 chairs. Perfect for family dinners.",
+    "specifications": {
+      "material": "Solid Wood",
+      "color": "Oak",
+      "dimensions": "Table: 72\" x 36\" x 30\"",
+      "weight": "180 lbs"
+    },
+    "stock": 5,
+    "featured": true
+  },
+  {
+    "id": 6,
+    "name": "Floor Lamp",
+    "price": 149.99,
+    "category": "lighting",
+    "subcategory": "lamps",
+    "rating": 4.2,
+    "reviews": 73,
+    "image": "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=500",
+    "description": "Modern floor lamp with adjustable brightness. Minimalist design for any room.",
+    "specifications": {
+      "material": "Metal, Fabric",
+      "color": "Brushed Nickel",
+      "dimensions": "72\" x 12\" x 12\"",
+      "weight": "12 lbs"
+    },
+    "stock": 25,
+    "featured": false
+  },
+  {
+    "id": 7,
+    "name": "Bookshelf",
+    "price": 349.99,
+    "category": "living-room",
+    "subcategory": "storage",
+    "rating": 4.4,
+    "reviews": 145,
+    "image": "https://images.unsplash.com/photo-1594620302200-9a762244a156?w=500",
+    "description": "5-tier bookshelf with adjustable shelves. Great for books and decorative items.",
+    "specifications": {
+      "material": "Wood",
+      "color": "Walnut",
+      "dimensions": "36\" x 12\" x 72\"",
+      "weight": "65 lbs"
+    },
+    "stock": 18,
+    "featured": false
+  },
+  {
+    "id": 8,
+    "name": "Nightstand Set",
+    "price": 199.99,
+    "category": "bedroom",
+    "subcategory": "nightstands",
+    "rating": 4.3,
+    "reviews": 58,
+    "image": "https://images.unsplash.com/photo-1540932239986-30128078f3c5?w=500",
+    "description": "Set of 2 matching nightstands with drawers. Perfect bedside companions.",
+    "specifications": {
+      "material": "Wood",
+      "color": "White",
+      "dimensions": "24\" x 18\" x 24\"",
+      "weight": "35 lbs"
+    },
+    "stock": 14,
+    "featured": false
+  },
+  {
+    "id": 9,
+    "name": "Kitchen Cart",
+    "price": 279.99,
+    "category": "kitchen",
+    "subcategory": "storage",
+    "rating": 4.5,
+    "reviews": 112,
+    "image": "https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=500",
+    "description": "Rolling kitchen cart with butcher block top and storage shelves.",
+    "specifications": {
+      "material": "Wood, Metal",
+      "color": "Natural",
+      "dimensions": "36\" x 18\" x 34\"",
+      "weight": "55 lbs"
+    },
+    "stock": 9,
+    "featured": false
+  },
+  {
+    "id": 10,
+    "name": "Accent Chair",
+    "price": 399.99,
+    "category": "living-room",
+    "subcategory": "chairs",
+    "rating": 4.6,
+    "reviews": 87,
+    "image": "https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?w=500",
+    "description": "Stylish accent chair with tufted back and wooden legs. Great addition to any room.",
+    "specifications": {
+      "material": "Fabric, Wood",
+      "color": "Navy Blue",
+      "dimensions": "32\" x 30\" x 35\"",
+      "weight": "45 lbs"
+    },
+    "stock": 11,
+    "featured": true
+  },
+  {
+    "id": 11,
+    "name": "TV Stand",
+    "price": 249.99,
+    "category": "living-room",
+    "subcategory": "entertainment",
+    "rating": 4.3,
+    "reviews": 134,
+    "image": "https://images.unsplash.com/photo-1558881268-64bc24e40543?w=500",
+    "description": "Modern TV stand with cable management and storage compartments.",
+    "specifications": {
+      "material": "Wood",
+      "color": "Black",
+      "dimensions": "60\" x 16\" x 24\"",
+      "weight": "70 lbs"
+    },
+    "stock": 16,
+    "featured": false
+  },
+  {
+    "id": 12,
+    "name": "Outdoor Patio Set",
+    "price": 899.99,
+    "category": "outdoor",
+    "subcategory": "sets",
+    "rating": 4.4,
+    "reviews": 67,
+    "image": "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?w=500",
+    "description": "4-piece outdoor patio set with table and 3 chairs. Weather-resistant materials.",
+    "specifications": {
+      "material": "Aluminum, Wicker",
+      "color": "Brown",
+      "dimensions": "Table: 36\" x 36\" x 28\"",
+      "weight": "95 lbs"
+    },
+    "stock": 7,
+    "featured": true
+  }
+]

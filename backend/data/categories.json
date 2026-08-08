@@ -1,0 +1,72 @@
+[
+  {
+    "id": "living-room",
+    "name": "Living Room",
+    "subcategories": [
+      { "id": "sofas", "name": "Sofas" },
+      { "id": "chairs", "name": "Chairs" },
+      { "id": "tables", "name": "Tables" },
+      { "id": "storage", "name": "Storage" },
+      { "id": "entertainment", "name": "Entertainment" }
+    ]
+  },
+  {
+    "id": "bedroom",
+    "name": "Bedroom",
+    "subcategories": [
+      { "id": "beds", "name": "Beds" },
+      { "id": "nightstands", "name": "Nightstands" },
+      { "id": "dressers", "name": "Dressers" },
+      { "id": "mattresses", "name": "Mattresses" }
+    ]
+  },
+  {
+    "id": "dining",
+    "name": "Dining",
+    "subcategories": [
+      { "id": "sets", "name": "Dining Sets" },
+      { "id": "tables", "name": "Tables" },
+      { "id": "chairs", "name": "Chairs" },
+      { "id": "bar-stools", "name": "Bar Stools" }
+    ]
+  },
+  {
+    "id": "office",
+    "name": "Office",
+    "subcategories": [
+      { "id": "desks", "name": "Desks" },
+      { "id": "chairs", "name": "Chairs" },
+      { "id": "storage", "name": "Storage" },
+      { "id": "bookcases", "name": "Bookcases" }
+    ]
+  },
+  {
+    "id": "kitchen",
+    "name": "Kitchen",
+    "subcategories": [
+      { "id": "storage", "name": "Storage" },
+      { "id": "carts", "name": "Carts" },
+      { "id": "islands", "name": "Islands" }
+    ]
+  },
+  {
+    "id": "outdoor",
+    "name": "Outdoor",
+    "subcategories": [
+      { "id": "sets", "name": "Patio Sets" },
+      { "id": "chairs", "name": "Chairs" },
+      { "id": "tables", "name": "Tables" },
+      { "id": "decor", "name": "Decor" }
+    ]
+  },
+  {
+    "id": "lighting",
+    "name": "Lighting",
+    "subcategories": [
+      { "id": "lamps", "name": "Lamps" },
+      { "id": "ceiling", "name": "Ceiling Lights" },
+      { "id": "wall", "name": "Wall Sconces" },
+      { "id": "outdoor", "name": "Outdoor Lighting" }
+    ]
+  }
+]
