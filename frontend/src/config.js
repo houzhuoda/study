@@ -1,10 +1,11 @@
 // API Configuration
-// Uses VITE_API_URL environment variable if set, otherwise falls back to Aliyun backend
-const FALLBACK_API_URL = 'http://8.130.156.139';
+// Uses VITE_API_URL environment variable if set.
+// On Aliyun (same domain via nginx), leave it unset to use relative paths.
+const SAME_ORIGIN = '';
 
 function resolveApiUrl(rawValue) {
   const value = (rawValue || '').trim().replace(/\/+$/, '');
-  if (!value) return FALLBACK_API_URL;
+  if (!value) return SAME_ORIGIN;
 
   try {
     const { protocol } = new URL(value);
@@ -12,10 +13,10 @@ function resolveApiUrl(rawValue) {
   } catch {
     console.error(
       `Invalid VITE_API_URL: ${JSON.stringify(rawValue)}. ` +
-        `Set it to a bare origin such as https://example.com. ` +
-        `Falling back to ${FALLBACK_API_URL}.`
+        `Set it to a bare origin such as http://8.130.156.139, or leave it unset ` +
+        `when the API is served from the same domain. Falling back to relative paths.`
     );
-    return FALLBACK_API_URL;
+    return SAME_ORIGIN;
   }
 
   return value;
