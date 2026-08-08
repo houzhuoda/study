@@ -37,9 +37,21 @@ res.json({ imageUrl });
 
 前端 `<img src={product.image} />` 在 Vercel 域名下解析成 `https://<vercel-domain>/uploads/xxx`，而 `frontend/vercel.json` 的 SPA rewrite 会把它重写成 `index.html`（返回 200 的 HTML），于是图片永远加载失败且不易察觉。应返回后端绝对 URL 或对象存储 URL。
 
-### 4. Vercel Root Directory 与 rewrite 的作用域
+### 4. Vercel 上挂了两个项目，其中一个在部署 Express 后端且一直失败
 
-`vercel.json` 位于 `frontend/`，只有当 Vercel 项目的 **Root Directory 设为 `frontend`** 时才生效。若 Root Directory 是仓库根目录，`/admin`、`/admin/dashboard` 这类深链会 404（刷新即 404，从首页点进去正常）——这与“后台无法进入”的表现一致，需在 Vercel 项目设置里确认。
+从本仓库 PR 的 Vercel 集成回包可以确认，同一个仓库绑了两个 Vercel 项目：
+
+| 项目 | Root Directory | 状态 |
+| --- | --- | --- |
+| `study` | `frontend` | 正常构建（`frontend/vercel.json` 的 SPA rewrite 因此是生效的） |
+| `study-d2f8` | `backend` | **每次部署都 FAILED** |
+
+`backend/` 是一个 `app.listen()` 的常驻 Express 进程，没有 serverless 入口（没有 `api/` 目录、没有 `backend/vercel.json`），Vercel 无法构建/运行它。后端已经在 Render 上跑，Vercel 这个 `study-d2f8` 项目是多余的：
+
+- 建议直接在 Vercel 删除 `study-d2f8` 项目（或断开它与本仓库的连接），否则每个 PR 都会挂一个红叉；
+- 如果确实想把后端也搬到 Vercel，需要改造成 serverless（`api/index.js` 导出 handler + `vercel.json` 的 `functions`/`rewrites`），并且**必须先解决第 2 条的文件系统持久化问题**（serverless 只读文件系统，`fs.writeFileSync` 会直接报错）。
+
+另外确认：`vercel.json` 位于 `frontend/`，只有 Root Directory = `frontend` 时才生效 —— `study` 项目正是这个配置，所以 `/admin/*` 深链刷新不会 404。**如果你访问的是 `study-d2f8` 的域名，那看到的就是部署失败页，这本身就足以解释“后台无法进入”。**
 
 ### 5. 登录态派生方式脆弱（潜在的“进后台又被弹回登录页”）
 
@@ -62,8 +74,8 @@ useEffect(() => { setIsAuthenticated(!!adminToken); }, [adminToken]);
 
 ### 7. 需要你确认的两件事
 
-1. Vercel 域名，以及项目 **Root Directory** 是 `frontend` 还是仓库根目录；
-2. Vercel 上是否配置了 `VITE_API_URL`（没配就走 `config.js` 里的 Render 兜底地址，目前该地址可用）。
+1. 你访问的生产域名属于 `study` 还是 `study-d2f8` 项目；
+2. `study` 项目是否配置了 `VITE_API_URL`（没配就走 `config.js` 里的 Render 兜底地址，目前该地址可用）。
 
 ---
 
@@ -74,7 +86,7 @@ useEffect(() => { setIsAuthenticated(!!adminToken); }, [adminToken]);
 | P0 | 全局 axios 实例：`baseURL` + `timeout: 20000` + 401/403 拦截跳登录 | 请求不再无限挂起 |
 | P0 | 首页/列表/后台增加 loading + 错误提示 + 重试按钮 | 白屏变成可理解的状态 |
 | P0 | `isAuthenticated` 直接派生自 token；`AdminLogin` 登录中禁用并显示“后端冷启动中，最长 60s” | 后台可稳定进入 |
-| P0 | 确认 Vercel Root Directory = `frontend`；否则在仓库根加 `vercel.json` | 深链不再 404 |
+| P0 | 删除 / 断开 Vercel 上 Root Directory=`backend` 的 `study-d2f8` 项目 | 消除失败部署与错误域名 |
 | P1 | 上传接口返回绝对 URL（`${req.protocol}://${req.get('host')}/uploads/...`，配合 `app.set('trust proxy', 1)`） | 图片可显示 |
 | P1 | 数据落地换 Postgres/Supabase，图片换对象存储（S3/R2/Cloudinary） | 后台改动不再丢失 |
 | P1 | 后端环境变量化：`ADMIN_USERNAME` / `ADMIN_PASSWORD` / `JWT_SECRET`；CORS 白名单 | 安全 |
@@ -177,7 +189,7 @@ VITE_API_URL=http://localhost:5001 npm run build && npx vite preview --port 4173
 
 ### 3.7 上线前 checklist（orchestrator 负责）
 
-- [ ] Vercel Root Directory = `frontend`，`VITE_API_URL` 已配置且指向 Render
+- [ ] Vercel 仅保留 Root Directory=`frontend` 的 `study` 项目，`VITE_API_URL` 已配置且指向 Render
 - [ ] Render 上 `JWT_SECRET` / `ADMIN_USERNAME` / `ADMIN_PASSWORD` 已设为强值
 - [ ] 后端 CORS 白名单包含 Vercel 生产域名与 preview 域名
 - [ ] 冷启动路径：清缓存首访 60s 内不出现白屏
