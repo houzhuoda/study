@@ -8,12 +8,20 @@ const multer = require('multer');
 
 const app = express();
 const PORT = process.env.PORT || 5001;
-const JWT_SECRET = process.env.JWT_SECRET || 'wayfair-clone-secret-key';
+const JWT_SECRET = process.env.JWT_SECRET || 'wayfair-clone-secret-key-2026';
 const ADMIN_USERNAME = process.env.ADMIN_USERNAME || 'A';
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'admin123';
 
+// Trust proxy (for nginx reverse proxy / Render / Vercel)
+app.set('trust proxy', 1);
+
+// CORS whitelist
+const corsOrigins = process.env.CORS_ORIGINS
+  ? process.env.CORS_ORIGINS.split(',').map(s => s.trim())
+  : true; // default: allow all (dev)
+
 // Middleware
-app.use(cors());
+app.use(cors({ origin: corsOrigins }));
 app.use(bodyParser.json({ limit: '10mb' }));
 app.use(bodyParser.urlencoded({ extended: true, limit: '10mb' }));
 
@@ -300,8 +308,10 @@ app.post('/api/admin/upload', authenticateToken, upload.single('image'), (req, r
   const filepath = path.join(uploadsDir, filename);
   fs.writeFileSync(filepath, req.file.buffer);
   
-  // Return relative URL
-  const imageUrl = `/uploads/${filename}`;
+  // Return absolute URL using request protocol + host (works behind nginx/Render)
+  const proto = req.protocol; // respects X-Forwarded-Proto due to trust proxy
+  const host = req.get('host');
+  const imageUrl = `${proto}://${host}/uploads/${filename}`;
   res.json({ imageUrl });
 });
 
