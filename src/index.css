@@ -1,0 +1,31 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply antialiased text-gray-900 bg-gray-50;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply bg-brand-600 hover:bg-brand-700 text-white font-medium px-4 py-2 rounded-lg transition-colors;
+  }
+  .btn-secondary {
+    @apply border border-gray-200 text-gray-600 hover:bg-gray-50 font-medium px-4 py-2 rounded-lg transition-colors;
+  }
+  .card {
+    @apply bg-white rounded-xl border border-gray-100 shadow-sm;
+  }
+  .input {
+    @apply w-full px-3 py-2 rounded-lg border border-gray-200 focus:border-brand-500 focus:ring-2 focus:ring-brand-100 outline-none transition text-sm;
+  }
+  .badge {
+    @apply text-xs px-2 py-0.5 rounded-md font-medium;
+  }
+  .status-draft { @apply badge bg-gray-100 text-gray-500; }
+  .status-pending { @apply badge bg-yellow-50 text-yellow-600; }
+  .status-approved { @apply badge bg-green-50 text-green-600; }
+  .status-rejected { @apply badge bg-red-50 text-red-500; }
+}
