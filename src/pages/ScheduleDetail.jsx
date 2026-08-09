@@ -1,10 +1,11 @@
 import { useState, useEffect } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { ChevronLeft, Plus, Clock, CheckCircle, XCircle, Loader2, CalendarDays, Send, Video, RefreshCw } from "lucide-react";
 import { api, formatDate } from "../api";
 
 export default function ScheduleDetail() {
-  const { date } = useParams();
+  const location = useLocation();
+  const date = location.pathname.split("/").pop();
   const navigate = useNavigate();
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);

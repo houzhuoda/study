@@ -34,6 +34,36 @@ import Glossary from "./pages/Glossary.jsx";
 import Logs from "./pages/Logs.jsx";
 import Materials from "./pages/Materials.jsx";
 
+// 所有页面组件映射
+const PAGE_MAP = {
+  "/": Dashboard,
+  "/products": Products,
+  "/content/selling-points": SellingPoints,
+  "/content/scripts/generate": ScriptGenerate,
+  "/content/scripts": Scripts,
+  "/videos/generate": VideoGenerate,
+  "/videos": Videos,
+  "/publish/accounts": Accounts,
+  "/publish/tasks": PublishTasks,
+  "/publish/calendar": Calendar,
+  "/publish/calendar/:date": ScheduleDetail,
+  "/publish/records": PublishRecords,
+  "/interaction/comments": Comments,
+  "/interaction/messages": Messages,
+  "/interaction/leads": Leads,
+  "/traffic/config": TrafficConfig,
+  "/traffic/stats": TrafficStats,
+  "/analytics/overview": DataOverview,
+  "/analytics/content": ContentAnalysis,
+  "/analytics/leads": LeadsAnalysis,
+  "/analytics/conversion": ConversionAnalysis,
+  "/analytics/suggestions": AISuggestions,
+  "/system/users": Users,
+  "/system/glossary": Glossary,
+  "/system/materials": Materials,
+  "/system/logs": Logs,
+};
+
 const navGroups = [
   {
     title: "",
@@ -106,7 +136,7 @@ const navGroups = [
 
 import { Sparkles } from "lucide-react";
 
-function Layout({ children }) {
+function Layout() {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const navigate = useNavigate();
   const location = useLocation();
@@ -115,6 +145,16 @@ function Layout({ children }) {
   const handleLogout = () => {
     clearToken();
     navigate("/login");
+  };
+
+  // 匹配当前路径（支持动态路由 /publish/calendar/:date）
+  const matchPath = (path) => {
+    if (path === location.pathname) return true;
+    if (path.includes(":")) {
+      const regex = new RegExp("^" + path.replace(/:[^/]+/g, "[^/]+") + "$");
+      return regex.test(location.pathname);
+    }
+    return false;
   };
 
   return (
@@ -166,17 +206,22 @@ function Layout({ children }) {
           </div>
         </header>
         <main className="flex-1 overflow-y-auto p-6">
-          {children}
+          {/* 所有页面保持挂载，通过 CSS 切换可见性，保留状态和后台任务 */}
+          {Object.entries(PAGE_MAP).map(([path, Component]) => (
+            <div key={path} style={{ display: matchPath(path) ? "block" : "none" }}>
+              <Component />
+            </div>
+          ))}
         </main>
       </div>
     </div>
   );
 }
 
-function ProtectedRoute({ children }) {
+function ProtectedRoute() {
   const token = getToken();
   if (!token) return <Navigate to="/login" replace />;
-  return <Layout>{children}</Layout>;
+  return <Layout />;
 }
 
 export default function App() {
@@ -184,33 +229,7 @@ export default function App() {
     <BrowserRouter>
       <Routes>
         <Route path="/login" element={<Login />} />
-        <Route path="/" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
-        <Route path="/products" element={<ProtectedRoute><Products /></ProtectedRoute>} />
-        <Route path="/content/selling-points" element={<ProtectedRoute><SellingPoints /></ProtectedRoute>} />
-        <Route path="/content/scripts/generate" element={<ProtectedRoute><ScriptGenerate /></ProtectedRoute>} />
-        <Route path="/content/scripts" element={<ProtectedRoute><Scripts /></ProtectedRoute>} />
-        <Route path="/videos/generate" element={<ProtectedRoute><VideoGenerate /></ProtectedRoute>} />
-        <Route path="/videos" element={<ProtectedRoute><Videos /></ProtectedRoute>} />
-        <Route path="/publish/accounts" element={<ProtectedRoute><Accounts /></ProtectedRoute>} />
-        <Route path="/publish/tasks" element={<ProtectedRoute><PublishTasks /></ProtectedRoute>} />
-        <Route path="/publish/calendar" element={<ProtectedRoute><Calendar /></ProtectedRoute>} />
-        <Route path="/publish/calendar/:date" element={<ProtectedRoute><ScheduleDetail /></ProtectedRoute>} />
-        <Route path="/publish/records" element={<ProtectedRoute><PublishRecords /></ProtectedRoute>} />
-        <Route path="/interaction/comments" element={<ProtectedRoute><Comments /></ProtectedRoute>} />
-        <Route path="/interaction/messages" element={<ProtectedRoute><Messages /></ProtectedRoute>} />
-        <Route path="/interaction/leads" element={<ProtectedRoute><Leads /></ProtectedRoute>} />
-        <Route path="/traffic/config" element={<ProtectedRoute><TrafficConfig /></ProtectedRoute>} />
-        <Route path="/traffic/stats" element={<ProtectedRoute><TrafficStats /></ProtectedRoute>} />
-        <Route path="/analytics/overview" element={<ProtectedRoute><DataOverview /></ProtectedRoute>} />
-        <Route path="/analytics/content" element={<ProtectedRoute><ContentAnalysis /></ProtectedRoute>} />
-        <Route path="/analytics/leads" element={<ProtectedRoute><LeadsAnalysis /></ProtectedRoute>} />
-        <Route path="/analytics/conversion" element={<ProtectedRoute><ConversionAnalysis /></ProtectedRoute>} />
-        <Route path="/analytics/suggestions" element={<ProtectedRoute><AISuggestions /></ProtectedRoute>} />
-        <Route path="/system/users" element={<ProtectedRoute><Users /></ProtectedRoute>} />
-        <Route path="/system/glossary" element={<ProtectedRoute><Glossary /></ProtectedRoute>} />
-        <Route path="/system/materials" element={<ProtectedRoute><Materials /></ProtectedRoute>} />
-        <Route path="/system/logs" element={<ProtectedRoute><Logs /></ProtectedRoute>} />
-        <Route path="*" element={<Navigate to="/" replace />} />
+        <Route path="/*" element={<ProtectedRoute />} />
       </Routes>
     </BrowserRouter>
   );

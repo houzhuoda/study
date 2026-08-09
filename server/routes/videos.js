@@ -2,11 +2,12 @@ import { Router } from "express";
 import { readTable, insert, update, remove, findById, genId } from "../db.js";
 import { authMiddleware, requireRole } from "../auth.js";
 import { callLLM, parseJSON } from "../llm.js";
-import { join, dirname } from "path";
+import { join, dirname, extname } from "path";
 import { fileURLToPath } from "url";
 import { writeFileSync, existsSync, mkdirSync } from "fs";
 import dotenv from "dotenv";
 import { MsEdgeTTS, OUTPUT_FORMAT } from "msedge-tts";
+import multer from "multer";
 
 dotenv.config();
 
@@ -19,6 +20,29 @@ const ZHIPU_BASE_URL = process.env.OPENAI_BASE_URL || "https://open.bigmodel.cn/
 
 const router = Router();
 router.use(authMiddleware);
+
+// 视频直接上传配置
+const videoUploadDir = join(uploadsDir, "videos");
+if (!existsSync(videoUploadDir)) mkdirSync(videoUploadDir, { recursive: true });
+
+const videoStorage = multer.diskStorage({
+  destination: (req, file, cb) => cb(null, videoUploadDir),
+  filename: (req, file, cb) => {
+    let origName = file.originalname;
+    try { origName = Buffer.from(file.originalname, "latin1").toString("utf8"); } catch {}
+    cb(null, `manual_${Date.now()}_${Math.random().toString(36).slice(2, 8)}${extname(origName)}`);
+  },
+});
+
+const videoUpload = multer({
+  storage: videoStorage,
+  limits: { fileSize: 500 * 1024 * 1024 },
+  fileFilter: (req, file, cb) => {
+    const ext = extname(file.originalname).toLowerCase();
+    if (ext.match(/\.(mp4|webm|mov|avi|mkv|m4v)$/)) cb(null, true);
+    else cb(new Error("仅支持视频文件"));
+  },
+});
 
 router.get("/", (req, res) => {
   const { status, scriptId, page = 1, pageSize = 20 } = req.query;
@@ -340,6 +364,41 @@ router.post("/:id/upload", (req, res) => {
   } catch (err) {
     res.status(500).json({ success: false, message: "上传失败: " + err.message });
   }
+});
+
+// 自主上传视频文件
+router.post("/upload", videoUpload.single("file"), (req, res) => {
+  if (!req.file) return res.status(400).json({ success: false, message: "请选择视频文件" });
+
+  let origName = req.file.originalname;
+  try { origName = Buffer.from(req.file.originalname, "latin1").toString("utf8"); } catch {}
+
+  const { productId, productName, ratio, duration, mode } = req.body;
+  const video = {
+    id: genId("video_"),
+    scriptId: "",
+    productId: productId || "",
+    productName: productName || "自主上传",
+    mode: mode || "manual",
+    ratio: ratio || "16:9",
+    duration: duration || "",
+    voice: "",
+    subtitleStyle: "",
+    materialIds: [],
+    materialUrls: [],
+    url: `/uploads/videos/${req.file.filename}`,
+    thumbnail: "",
+    status: "completed",
+    progress: 100,
+    taskId: "",
+    source: "manual",
+    fileSize: req.file.size,
+    fileName: origName,
+    createdBy: req.user.username,
+    ctime: new Date().toISOString(),
+  };
+  insert("videos", video);
+  res.json({ success: true, video });
 });
 
 router.delete("/:id", (req, res) => {

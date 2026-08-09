@@ -1,13 +1,18 @@
 import { useState, useEffect, useRef } from "react";
-import { Trash2, Loader2, Video, X, Play, Download, Send } from "lucide-react";
+import { Trash2, Loader2, Video, X, Play, Download, Send, Upload } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import { api, formatDate } from "../api";
+import { api, formatDate, getToken } from "../api";
 
 export default function Videos() {
   const [videos, setVideos] = useState([]);
   const [loading, setLoading] = useState(true);
   const [status, setStatus] = useState("");
   const [previewVideo, setPreviewVideo] = useState(null);
+  const [showUpload, setShowUpload] = useState(false);
+  const [products, setProducts] = useState([]);
+  const [uploading, setUploading] = useState(false);
+  const [uploadForm, setUploadForm] = useState({ productId: "", ratio: "16:9", duration: "", mode: "manual" });
+  const [uploadFile, setUploadFile] = useState(null);
   const pollRef = useRef(null);
   const navigate = useNavigate();
 
@@ -21,6 +26,12 @@ export default function Videos() {
   useEffect(() => {
     load();
   }, [status]);
+
+  useEffect(() => {
+    api("/products").then((d) => {
+      if (d.success) setProducts(d.products);
+    });
+  }, []);
 
   // 有生成中的视频时自动轮询
   useEffect(() => {
@@ -38,6 +49,41 @@ export default function Videos() {
     if (!confirm("确认删除？")) return;
     await api(`/videos/${id}`, { method: "DELETE" });
     load();
+  };
+
+  const handleUpload = async () => {
+    if (!uploadFile) return;
+    if (!uploadForm.productId) { alert("请选择产品"); return; }
+
+    setUploading(true);
+    try {
+      const product = products.find((p) => p.id === uploadForm.productId);
+      const formData = new FormData();
+      formData.append("file", uploadFile);
+      formData.append("productId", uploadForm.productId);
+      formData.append("productName", product?.name || "");
+      formData.append("ratio", uploadForm.ratio);
+      formData.append("duration", uploadForm.duration);
+      formData.append("mode", uploadForm.mode);
+
+      const res = await fetch("/api/videos/upload", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${getToken()}` },
+        body: formData,
+      });
+      const data = await res.json();
+      if (data.success) {
+        setShowUpload(false);
+        setUploadFile(null);
+        setUploadForm({ productId: "", ratio: "16:9", duration: "", mode: "manual" });
+        load();
+      } else {
+        alert(data.message || "上传失败");
+      }
+    } catch (err) {
+      alert("上传失败: " + err.message);
+    }
+    setUploading(false);
   };
 
   const handleDownload = (video) => {
@@ -61,6 +107,9 @@ export default function Videos() {
           <option value="">全部状态</option><option value="generating">生成中</option><option value="completed">已完成</option><option value="failed">失败</option>
         </select>
         <button onClick={load} className="btn-secondary">刷新</button>
+        <button onClick={() => setShowUpload(true)} className="btn-primary flex items-center gap-1">
+          <Upload className="w-4 h-4" /> 上传视频
+        </button>
       </div>
       {loading ? (
         <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>
@@ -159,6 +208,74 @@ export default function Videos() {
                   <button onClick={() => handleDownload(previewVideo)} className="btn-secondary text-sm flex items-center gap-1"><Download className="w-3.5 h-3.5" /> 下载</button>
                   <button onClick={() => { setPreviewVideo(null); navigate("/publish/tasks"); }} className="btn-primary text-sm flex items-center gap-1"><Send className="w-3.5 h-3.5" /> 去发布</button>
                 </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 上传视频弹窗 */}
+      {showUpload && (
+        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" onClick={() => !uploading && setShowUpload(false)}>
+          <div className="bg-white rounded-xl max-w-lg w-full shadow-2xl" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between px-5 py-3 border-b border-gray-100">
+              <h3 className="font-semibold">上传视频</h3>
+              <button onClick={() => !uploading && setShowUpload(false)} className="text-gray-400 hover:text-gray-600"><X className="w-5 h-5" /></button>
+            </div>
+            <div className="p-5 space-y-4">
+              {/* 产品选择 */}
+              <div>
+                <label className="block text-xs text-gray-500 mb-1">关联产品 *</label>
+                <select className="input" value={uploadForm.productId} onChange={(e) => setUploadForm({ ...uploadForm, productId: e.target.value })}>
+                  <option value="">请选择产品</option>
+                  {products.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+                </select>
+              </div>
+
+              {/* 视频比例 */}
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs text-gray-500 mb-1">视频比例</label>
+                  <select className="input" value={uploadForm.ratio} onChange={(e) => setUploadForm({ ...uploadForm, ratio: e.target.value })}>
+                    <option value="16:9">16:9 横屏</option>
+                    <option value="9:16">9:16 竖屏</option>
+                    <option value="1:1">1:1 方形</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs text-gray-500 mb-1">时长（秒，可选）</label>
+                  <input className="input" type="number" placeholder="如 30" value={uploadForm.duration} onChange={(e) => setUploadForm({ ...uploadForm, duration: e.target.value })} />
+                </div>
+              </div>
+
+              {/* 文件选择 */}
+              <div>
+                <label className="block text-xs text-gray-500 mb-1">视频文件 *</label>
+                <div className="border-2 border-dashed border-gray-200 rounded-lg p-6 text-center cursor-pointer hover:border-brand-400 transition-colors" onClick={() => document.getElementById("video-file-input").click()}>
+                  {uploadFile ? (
+                    <div className="space-y-1">
+                      <Video className="w-8 h-8 mx-auto text-brand-600" />
+                      <p className="text-sm font-medium text-gray-700">{uploadFile.name}</p>
+                      <p className="text-xs text-gray-400">{(uploadFile.size / 1024 / 1024).toFixed(1)} MB</p>
+                    </div>
+                  ) : (
+                    <div className="space-y-1">
+                      <Upload className="w-8 h-8 mx-auto text-gray-300" />
+                      <p className="text-sm text-gray-400">点击选择视频文件</p>
+                      <p className="text-xs text-gray-300">支持 MP4 / WebM / MOV / AVI，最大 500MB</p>
+                    </div>
+                  )}
+                  <input id="video-file-input" type="file" accept="video/*" className="hidden" onChange={(e) => setUploadFile(e.target.files[0])} />
+                </div>
+              </div>
+
+              {/* 操作按钮 */}
+              <div className="flex justify-end gap-2 pt-2">
+                <button onClick={() => setShowUpload(false)} className="btn-secondary" disabled={uploading}>取消</button>
+                <button onClick={handleUpload} className="btn-primary flex items-center gap-1" disabled={uploading || !uploadFile}>
+                  {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
+                  {uploading ? "上传中..." : "上传"}
+                </button>
               </div>
             </div>
           </div>

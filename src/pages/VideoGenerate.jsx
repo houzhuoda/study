@@ -75,6 +75,23 @@ export default function VideoGenerate() {
       api(`/videos/${pollingId}`).then((d) => {
         if (d.success) setResult(d.video);
       });
+    } else {
+      // 没有正在运行的轮询，检查是否有生成中的视频并自动恢复
+      api("/videos").then((d) => {
+        if (!d.success) return;
+        const active = d.videos.find((v) => v.status === "generating" || v.status === "clip_ready" || v.status === "combining");
+        if (active) {
+          setResult(active);
+          if (elapsedRef.current) clearInterval(elapsedRef.current);
+          const startTime = new Date(active.ctime).getTime();
+          setElapsed(Math.max(0, Math.floor((Date.now() - startTime) / 1000)));
+          elapsedRef.current = setInterval(() => {
+            setElapsed(Math.floor((Date.now() - startTime) / 1000));
+          }, 1000);
+          setOnStatusChange((video) => setResult(video));
+          startGlobalPolling(active.id, (video) => setResult(video));
+        }
+      });
     }
     setOnStatusChange((video) => setResult(video));
   }, [scripts]);

@@ -84,6 +84,7 @@ router.post("/tasks", (req, res) => {
         return {
           accountId: aid,
           platform: acc?.platform || "unknown",
+          username: acc?.username || "",
           status: "success",
           url: `https://example.com/post_${aid}`,
         };
