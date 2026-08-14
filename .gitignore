@@ -41,4 +41,5 @@ coverage/
 # Misc
 .cache/
 .temp/
-.tmp/
+.tmp/recruit/yudao-server/src/main/resources/application-dev.yaml
+recruit/yudao-server/src/main/resources/application-local.yaml
