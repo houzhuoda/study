@@ -66,3 +66,16 @@ button:focus-visible {
     background-color: #f9f9f9;
   }
 }
+
+.error-boundary {
+  max-width: 640px;
+  margin: 80px auto;
+  padding: 24px;
+  text-align: center;
+}
+
+.error-boundary-detail {
+  color: #b00020;
+  font-family: monospace;
+  word-break: break-all;
+}
